@@ -22,6 +22,7 @@ description: Apply project conventions when writing, refactoring, or reviewing L
 - Use at most one nullsafe operator per access chain. Use intermediate variables to split longer chains. Keep access chains of up to three properties on one line. Longer property chains may span lines.
 - Save the result of a method call before accessing a property on it with -> or ?->. Name the variable after the returned value or object, then use that variable for property access.
 - Keep fluent chains focused on one operation. When the next operation has a different purpose, assign the current chain's result to a descriptive variable before starting the next operation.
+- When a method chain contains more than two calls, including any initial static or instance method call, format it with one method call per line. Start each subsequent call on its own indented line.
 - Use type predicates such as is_null(), is_bool(), and is_string(). Avoid strict null comparisons and comparisons of gettype() with a type-name string.
 - Put a stable mapping on an enum when it describes an intrinsic attribute of its cases, has a defined result for every case, and is reused across call sites. Expose it through a descriptively named method and call that method wherever the mapping is needed. Keep one-off decisions, context-dependent values, and application workflows where they are used.
 
@@ -44,6 +45,7 @@ description: Apply project conventions when writing, refactoring, or reviewing L
 
 - Declare API routes only in routes/api.php. Put API controllers under App\Http\Controllers\Api.
 - Declare a dedicated route with an explicit path for every distinct page. Do not use any route parameter to select which page to render, even when the allowed values are constrained. Parameterize a route when the values are inputs to the same page, including through model or enum binding. Related pages may share a route group and controller.
+- Declare a separate route for each operation and map each route to its own controller method. Name the method for the page or operation it handles. Do not send multiple routes to a shared controller method that chooses the page or operation from route defaults, route parameters, route names, or other request metadata. Route defaults and parameters may supply inputs to the dedicated action. Reuse shared implementation logic behind the dedicated actions.
 - A controller that declares `__invoke` must declare no other methods. If the controller needs another action, convert `__invoke` into a named action and update all routes that reference the controller as invokable to reference the named action explicitly.
 - Do not define private or protected constants, properties, or methods for internal controller use through $this-> or static::.
 - Return API data through Laravel API Resources. Use a resource for one item and a resource collection for lists or paginated results. Define response fields in the resource. Name it after the model or the contents it represents.
