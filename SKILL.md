@@ -6,6 +6,7 @@ description: Apply project conventions when writing, refactoring, or reviewing L
 # Laravel Coding Style
 
 - Omit comments that restate self-explanatory code. Use comments for non-obvious reasons or constraints. PHPDoc declaring variable types, such as @var, is exempt.
+- Format every variable type annotation as a multiline PHPDoc block, regardless of type, variable name, or location. Put the opening delimiter, the annotation, and the closing delimiter on separate lines.
 
 ## PHP Style
 
@@ -27,6 +28,8 @@ description: Apply project conventions when writing, refactoring, or reviewing L
 
 - Keep application operations out of models. Place custom cast classes under app/Casts in App\Casts.
 - Start queries directly on the model. Use query() or newQuery() only when the immediately following method name matches a method or attribute on the model.
+- Type-hint callback parameters with the type the receiving API supplies and choose descriptive parameter names that reflect those types. For regular closures and arrow functions that receive an Eloquent query builder, use the imported `Illuminate\Database\Eloquent\Builder` type and the parameter name `$builder` across all applicable query methods.
+- Use the existing `role()` scope whenever filtering a model by role and the model provides that scope. Pass the applicable role value to the scope. Do not reproduce the scope by querying the roles relationship.
 - Link models through associate() on the owning relationship. Save the owning model to persist the association.
 - Use fill(), new Model([...]), or update() for attribute writes. Avoid direct property assignment. Use forceFill() only to persist security-sensitive data that must stay out of $fillable. Never use makeVisible().
 - Keep foreign keys out of $fillable, $casts, $hidden, and similar attribute configuration. Get the column name from the relationship with getForeignKeyName().
@@ -39,15 +42,19 @@ description: Apply project conventions when writing, refactoring, or reviewing L
 ## HTTP and Controllers
 
 - Declare API routes only in routes/api.php. Put API controllers under App\Http\Controllers\Api.
+- Declare a dedicated route with an explicit path for every distinct page. Do not use any route parameter to select which page to render, even when the allowed values are constrained. Parameterize a route when the values are inputs to the same page, including through model or enum binding. Related pages may share a route group and controller.
+- A controller that declares `__invoke` must declare no other methods. If the controller needs another action, convert `__invoke` into a named action and update all routes that reference the controller as invokable to reference the named action explicitly.
 - Do not define private or protected constants, properties, or methods for internal controller use through $this-> or static::.
 - Return API data through Laravel API Resources. Use a resource for one item and a resource collection for lists or paginated results. Define response fields in the resource. Name it after the model or the contents it represents.
 - Prefer a dedicated Form Request for validation. Reuse an existing one when it represents the same input contract. Prefer explicit request accessors such as input() or validated() over dynamic properties.
 - Where retrying is safe, configure up to five total HTTP attempts with 100 ms between attempts. Retry network or connection failures only.
 - Prefer configuring HTTP exceptions on the pending request, such as Http::throw()->get(...). Use $response->throw() when the decision requires the response.
+- Prefer the Laravel HTTP client response accessor that returns the needed value or representation, such as `json()` for decoded JSON values or `collect()` for collections. When the accessor supports dot notation, pass the full path for a nested value directly, at any depth. For example, use `$response->json('data.result')` or `$response->collect('data.result')`.
 
 ## Localization and Named Routes
 
 - Put all user-facing text in translation resources. Reference translation keys from code and templates.
+- When methods supply localized UI text, give each method a distinct translation key in the relevant translation group, even when the displayed text is identical. Derive the key suffix from the method name and follow the group's naming convention. Apply this across localized methods, including page methods in Filament.
 - Pass full translation keys and route names as literals at each call site, even when repeated. Do not extract keys, names, or prefixes to variables or constants or build them by concatenation, interpolation, or template literals. Apply this across PHP, Blade, JavaScript, and TypeScript.
 - Give each displayed backed enum or Spatie state family a kebab-case file under lang/{locale}/enums/ or lang/{locale}/states/ for each supported locale. Define all labels with actual enum values or state names as keys, such as ProductType::Digital->value or Active::$name.
 - For these Enum and State lookups, append the actual value directly to the literal group prefix, such as `trans('enums/product-type.' . ProductType::Digital->value)`. Keep the group prefix inline.
@@ -77,4 +84,8 @@ description: Apply project conventions when writing, refactoring, or reviewing L
 - Put each listener in a subdirectory named exactly after its event class under app/Listeners and match its namespace.
 - Send every notification from a listener through a dedicated Laravel Notification class that defines its content and channels.
 - Apply afterCommit() to the dispatched item or its dispatch when it needs the committed data, such as $notification->afterCommit(). Queue or defer the entire listener only when it has an independent reason.
+
+## Notifications
+
+- When passing a Laravel Notification instance to any method, assign the instance to a descriptive camelCase variable named after its class before the call. Pass that variable to the method.
 
