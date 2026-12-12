@@ -12,16 +12,16 @@ description: Apply project conventions when writing, refactoring, or reviewing L
 
 - Follow applicable PHP-FIG PSR standards, including PSR-12. End every interface name with Interface.
 - Prefer single-quoted strings. Use double quotes when required for interpolation or escape sequences.
-- Use full, descriptive variable names without abbreviations, including $index for an index. Name variables holding objects after their class in camelCase, adding a descriptive qualifier when needed.
+- Use full, descriptive variable names without abbreviations. Use `$index` when a variable represents an index. Name variables holding objects after their class in camelCase, adding a descriptive qualifier when needed.
 - Never use goto.
-- Prefer readable calculated expressions such as 60 * 60 * 24. When a fixed value with the same meaning is reused, define one descriptively named constant and reference it at every use. Translation keys and route names follow their own rule below.
+- Prefer readable expressions that show how a value is calculated from its constituent factors or units. When a fixed value with the same meaning is reused, define one descriptively named constant and reference it at every use. Translation keys and route names follow their own rule below.
 - For decimal numeric literals whose absolute value exceeds 1000, group integer digits in threes from the right with underscores. Fractional underscores are permitted only when there are at least five fractional digits.
 - Limit nested function and method calls to two levels. When splitting nested calls, save each intermediate result in a descriptively named variable.
 - Omit return type declarations on closures and arrow functions assigned to variables or passed as arguments. Use fn only for a single-line expression. Use a function closure for a multiline body with an explicit return and capture required outer variables with use (...).
 - Prefer first-class callables over forwarding arrow functions and equivalent array callables. Use `$this->method(...)` over `[$this, 'method']`, and `ClassName::method(...)` over `[ClassName::class, 'method']`. Use a closure when it needs to adapt arguments or the result.
 - Use at most one nullsafe operator per access chain. Use intermediate variables to split longer chains. Keep access chains of up to three properties on one line. Longer property chains may span lines.
-- Save the result of a method call before accessing a property on it with -> or ?->. For example, assign Post::find($postId) to $post before reading $post?->title.
-- Keep fluent chains focused on one operation. Name distinct intermediate results before continuing, such as assigning Http::get(...) to $response before collecting and mapping its items.
+- Save the result of a method call before accessing a property on it with -> or ?->. Name the variable after the returned value or object, then use that variable for property access.
+- Keep fluent chains focused on one operation. When the next operation has a different purpose, assign the current chain's result to a descriptive variable before starting the next operation.
 - Use type predicates such as is_null(), is_bool(), and is_string(). Avoid strict null comparisons and comparisons of gettype() with a type-name string.
 
 ## Eloquent and Migrations
@@ -48,26 +48,27 @@ description: Apply project conventions when writing, refactoring, or reviewing L
 - Return API data through Laravel API Resources. Use a resource for one item and a resource collection for lists or paginated results. Define response fields in the resource. Name it after the model or the contents it represents.
 - Prefer a dedicated Form Request for validation. Reuse an existing one when it represents the same input contract. Prefer explicit request accessors such as input() or validated() over dynamic properties.
 - Where retrying is safe, configure up to five total HTTP attempts with 100 ms between attempts. Retry network or connection failures only.
-- Prefer configuring HTTP exceptions on the pending request, such as Http::throw()->get(...). Use $response->throw() when the decision requires the response.
-- Prefer the Laravel HTTP client response accessor that returns the needed value or representation, such as `json()` for decoded JSON values or `collect()` for collections. When the accessor supports dot notation, pass the full path for a nested value directly, at any depth. For example, use `$response->json('data.result')` or `$response->collect('data.result')`.
+- Prefer calling `throw()` on the pending request before invoking the HTTP method. Use $response->throw() when the decision requires the response.
+- Prefer the Laravel HTTP client response accessor that returns the needed value or representation, such as `json()` for decoded JSON values or `collect()` for collections. When the accessor supports dot notation, pass the full path for a nested value directly, at any depth.
 
 ## Localization and Named Routes
 
 - Put all user-facing text in translation resources. Reference translation keys from code and templates.
+- Within each translation file, group related keys under a descriptive name that identifies their shared feature, task, or purpose. Keep text for the same purpose in that group even when it appears in different UI elements or is produced by different code paths. Give unrelated features or tasks their own groups. Nest keys by the relationships between the parts that use them, from the broadest group to the most specific element or outcome, and name each leaf for the role of its text. Follow the translation file's naming convention and use kebab-case for new group and subgroup names where no convention exists.
 - When methods supply localized UI text, give each method a distinct translation key in the relevant translation group, even when the displayed text is identical. Derive the key suffix from the method name and follow the group's naming convention. Apply this across localized methods, including page methods in Filament.
 - Pass full translation keys and route names as literals at each call site, even when repeated. Do not extract keys, names, or prefixes to variables or constants or build them by concatenation, interpolation, or template literals. Apply this across PHP, Blade, JavaScript, and TypeScript.
-- Give each displayed backed enum or Spatie state family a kebab-case file under lang/{locale}/enums/ or lang/{locale}/states/ for each supported locale. Define all labels with actual enum values or state names as keys, such as ProductType::Digital->value or Active::$name.
-- For these Enum and State lookups, append the actual value directly to the literal group prefix, such as `trans('enums/product-type.' . ProductType::Digital->value)`. Keep the group prefix inline.
+- Give each displayed backed enum or Spatie state family a kebab-case file under lang/{locale}/enums/ or lang/{locale}/states/ for each supported locale. Key each label by the backed value of its enum case or the name of its state.
+- For these enum and state lookups, append the enum case's backed value or the state's name directly to the literal translation group prefix, including its trailing dot. Keep that prefix inline in the translation call.
 - For enums shown in Filament, prefer implementing HasLabel on the enum and returning the localized label from getLabel() using its existing translation file.
 
 ## Views and Assets
 
 - Keep page views under resources/views/pages/ with pages.* view names. Keep component views in the relevant components directory with a distinct view-name prefix. Place custom Blade directive classes in app/BladeDirectives under App\BladeDirectives.
-- Prefix custom component CSS classes with components_ and page classes with pages_. Build the class name by joining every segment from the components or pages directory through the filename stem with underscores. Preserve internal hyphens, as in components_personal-card_icon for components/personal-card/icon. Keep pages_ and components_ out of filenames.
-- Align CSS, JavaScript, views, and locale paths by feature name and nesting. Align related controller names and route paths when they exist. Use kebab-case paths and PascalCase controller class names. For personal-card, use components/personal-card under the corresponding asset and translation roots, PersonalCardController, and /api/personal-card. Apply the same convention to pages.
-- Prefix framework-owned CSS, JS, views, and translations with the framework name, after the locale for translations, as in lang/en/livewire/pages/. For Filament panel files, put the panel name immediately after filament in paths and namespaces, as in resources/views/filament/admin/pages/ and App\Filament\Admin\Pages.
+- Prefix custom component CSS classes with components_ and page classes with pages_. Build the class name by joining every segment from the components or pages directory through the filename stem with underscores. Preserve hyphens within each segment. Keep pages_ and components_ out of filenames.
+- Align CSS, JavaScript, views, and locale paths by feature name and nesting. Align related controller names and route paths when they exist. Use kebab-case paths and PascalCase controller class names. For both components and pages, derive each path from the same feature segments under its corresponding root or route prefix. Derive controller class names from the corresponding feature name.
+- Place the framework segment before the feature segments in framework-owned CSS, JavaScript, view, and translation paths. For translations, put it immediately after the locale. For Filament panel files, put the panel segment immediately after the Filament segment in both paths and namespaces.
 - Configure @ for resources/js and ~ for resources/css. Pick distinct descriptive aliases for other asset roots as needed. Use aliases for local JS and CSS imports. Keep package imports addressed by package name.
-- Put each CSS @apply directive on its own line. A base utility and variant overrides of the same property may share a line, as in `@apply gap-2 md:gap-3;`. Put different properties on separate lines.
+- Put each CSS @apply directive on its own line. A base utility may share its directive with variant utilities that override the same CSS property. Put different properties on separate lines.
 - Apply font utilities directly to the element that needs them. Order utilities in markup and CSS by margin, padding, border, display, flex and grid layout, background and related visual utilities, font, text, then the remaining utilities.
 
 ## Container and Utilities
@@ -83,7 +84,7 @@ description: Apply project conventions when writing, refactoring, or reviewing L
 - Prefer an event and listener to an observer for model lifecycle operations. Map lifecycle events to event classes using the model's $dispatchesEvents and implement the operation in the listener.
 - Put each listener in a subdirectory named exactly after its event class under app/Listeners and match its namespace.
 - Send every notification from a listener through a dedicated Laravel Notification class that defines its content and channels.
-- Apply afterCommit() to the dispatched item or its dispatch when it needs the committed data, such as $notification->afterCommit(). Queue or defer the entire listener only when it has an independent reason.
+- Apply afterCommit() to the dispatched item or its dispatch when the dispatched work depends on committed data. Queue or defer the entire listener only when it has an independent reason.
 
 ## Notifications
 
