@@ -11,7 +11,7 @@ description: Apply project conventions when writing, refactoring, or reviewing L
 ## PHP Style
 
 - Follow applicable PHP-FIG PSR standards, including PSR-12. End every interface name with Interface.
-- Write empty method bodies, including empty constructors, across three lines. Put the opening brace on the line after the signature, an indented `//` on the next line, and the closing brace on its own line.
+- Write empty function and method bodies, including empty constructors, across three lines. Put the opening brace on the line after the signature, an indented `//` on the next line, and the closing brace on its own line.
 - Prefer single-quoted strings. Use double quotes when required for interpolation or escape sequences.
 - Use full, descriptive variable names without abbreviations. Use `$index` when a variable represents an index. Name variables holding objects after their class in camelCase, adding a descriptive qualifier when needed.
 - Never use goto.
