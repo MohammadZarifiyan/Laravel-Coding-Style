@@ -8,6 +8,13 @@ description: Apply project conventions when writing, refactoring, or reviewing L
 - Omit comments that restate self-explanatory code. Use comments for non-obvious reasons or constraints. PHPDoc declaring variable types, such as @var, is exempt.
 - Format every variable type annotation as a multiline PHPDoc block, regardless of type, variable name, or location. Put the opening delimiter, the annotation, and the closing delimiter on separate lines.
 
+## General Code Style
+
+- Outside HTML markup, write conditional branches and loop bodies as multiline blocks, even when the body contains only one statement. Put the body on its own indented line.
+- Access object properties directly in PHP and JavaScript. Avoid local variables or constants that only shorten a property access.
+- Leave one blank line between a variable or constant declaration (or a group of consecutive declarations) and the next executable statement.
+- Use explicit terminating semicolons on JavaScript statements and CSS declarations that take them.
+
 ## PHP Style
 
 - Follow applicable PHP-FIG PSR standards, including PSR-12. End every interface name with Interface.
@@ -20,7 +27,6 @@ description: Apply project conventions when writing, refactoring, or reviewing L
 - Limit nested function and method calls to two levels. When splitting nested calls, save each intermediate result in a descriptively named variable.
 - Omit return type declarations on closures and arrow functions assigned to variables or passed as arguments. Use fn only for a single-line expression. Use a function closure for a multiline body with an explicit return and capture required outer variables with use (...).
 - Prefer first-class callables over forwarding arrow functions and equivalent array callables. Use `$this->method(...)` over `[$this, 'method']`, and `ClassName::method(...)` over `[ClassName::class, 'method']`. Use a closure when it needs to adapt arguments or the result.
-- Access object properties directly. Avoid introducing a local variable whose only purpose is to alias a property value.
 - Use at most one nullsafe operator per access chain. Use intermediate variables to split longer chains. Keep access chains of up to three properties on one line. Longer property chains may span lines.
 - Save the result of a method call before accessing a property on it with -> or ?->. Name the variable after the returned value or object, then use that variable for property access.
 - Keep fluent chains focused on one operation. When the next operation has a different purpose, assign the current chain's result to a descriptive variable before starting the next operation.
@@ -68,6 +74,9 @@ description: Apply project conventions when writing, refactoring, or reviewing L
 
 ## Views and Assets
 
+- When a tag without a separate closing tag has three or more attributes, put the tag name on the first line and each attribute on its own indented line. Put `/>` on a separate line aligned with the opening tag. For a tag without a separate closing tag that has fewer than three attributes, keep the entire tag on one line and end that line with `/>`.
+- For an element with opening and closing tags and no child elements, keep the opening tag, its content, and the closing tag on one line. If it contains child elements, put the parent opening and closing tags on separate lines and start each child element on its own indented line. Apply these rules recursively.
+- In markup class attributes, keep related Tailwind utilities together. List the unprefixed base utility first, followed by its variant-prefixed utilities in a consistent order. List responsive variants from the smallest breakpoint to the largest. Apply the same grouping to stacked variants.
 - Keep page views under resources/views/pages/ with pages.* view names. Keep component views in the relevant components directory with a distinct view-name prefix. Place custom Blade directive classes in app/BladeDirectives under App\BladeDirectives.
 - Prefix custom component CSS classes with components_ and page classes with pages_. Build the class name by joining every segment from the components or pages directory through the filename stem with underscores. Preserve hyphens within each segment. Keep pages_ and components_ out of filenames.
 - Align CSS, JavaScript, views, and locale paths by feature name and nesting. Align related controller names and route paths when they exist. Use kebab-case paths and PascalCase controller class names. For both components and pages, derive each path from the same feature segments under its corresponding root or route prefix. Derive controller class names from the corresponding feature name.
