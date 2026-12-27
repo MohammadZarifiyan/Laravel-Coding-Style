@@ -17,6 +17,7 @@ description: Apply project conventions when writing, refactoring, or reviewing L
 
 ## PHP Style
 
+- When a PHP file references more than one distinct Spatie State class, use the fully qualified class name with a leading backslash at every reference to those classes. Do not import them with `use`, including aliased imports.
 - Follow applicable PHP-FIG PSR standards, including PSR-12. End every interface name with Interface.
 - Write empty function and method bodies, including empty constructors, across three lines. Put the opening brace on the line after the signature, an indented `//` on the next line, and the closing brace on its own line.
 - Prefer single-quoted strings. Use double quotes when required for interpolation or escape sequences.
