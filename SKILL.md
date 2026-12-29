@@ -38,7 +38,10 @@ description: Apply project conventions when writing, refactoring, or reviewing L
 
 ## Eloquent and Migrations
 
+- Never declare return types on Eloquent model relationship methods.
 - Keep application operations out of models. Place custom cast classes under app/Casts in App\Casts.
+- Inside query builder callbacks, do not chain calls on `$builder`. Write each call as a separate statement on its own line, repeating `$builder->` each time. This applies even to two calls such as `where()` and `orWhere()`.
+- Always group conditions joined by SQL `OR` inside a single `where()` closure. Put the first condition and all related `orWhere*` calls inside that closure. Keep unrelated filters outside the group.
 - Start queries directly on the model. Use query() or newQuery() only when the immediately following method name matches a method or attribute on the model.
 - Type-hint callback parameters with the type the receiving API supplies and choose descriptive parameter names that reflect those types. For regular closures and arrow functions that receive an Eloquent query builder, use the imported `Illuminate\Database\Eloquent\Builder` type and the parameter name `$builder` across all applicable query methods.
 - Use the existing `role()` scope whenever filtering a model by role and the model provides that scope. Pass the applicable role value to the scope. Do not reproduce the scope by querying the roles relationship.
@@ -53,6 +56,7 @@ description: Apply project conventions when writing, refactoring, or reviewing L
 
 ## HTTP and Controllers
 
+- Never declare return types on controller methods.
 - Declare API routes only in routes/api.php. Put API controllers under App\Http\Controllers\Api.
 - Declare a dedicated route with an explicit path for every distinct page. Do not use any route parameter to select which page to render, even when the allowed values are constrained. Parameterize a route when the values are inputs to the same page, including through model or enum binding. Related pages may share a route group and controller.
 - Declare a separate route for each operation and map each route to its own controller method. Name the method for the page or operation it handles. Do not send multiple routes to a shared controller method that chooses the page or operation from route defaults, route parameters, route names, or other request metadata. Route defaults and parameters may supply inputs to the dedicated action. Reuse shared implementation logic behind the dedicated actions.
