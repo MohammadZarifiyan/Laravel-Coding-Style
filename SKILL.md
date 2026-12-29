@@ -11,13 +11,14 @@ description: Apply project conventions when writing, refactoring, or reviewing L
 ## General Code Style
 
 - Outside HTML markup, write conditional branches and loop bodies as multiline blocks, even when the body contains only one statement. Put the body on its own indented line.
-- Access object properties directly in PHP and JavaScript. Avoid local variables or constants that only shorten a property access.
+- Access object properties directly in PHP and JavaScript. Avoid local variables or constants that only shorten a property access. This applies to nested properties and closures. Capture `$event` and read `$event->user->client_id` and `$event->user->id` directly inside the closure when it needs their current values.
 - Leave one blank line between a variable or constant declaration (or a group of consecutive declarations) and the next executable statement.
 - Use explicit terminating semicolons on JavaScript statements and CSS declarations that take them.
 
 ## PHP Style
 
 - When a PHP file references more than one distinct Spatie State class, use the fully qualified class name with a leading backslash at every reference to those classes. Do not import them with `use`, including aliased imports.
+- Prefer `protected` over `private` for class constants, properties, and methods.
 - Follow applicable PHP-FIG PSR standards, including PSR-12. End every interface name with Interface.
 - Write empty function and method bodies, including empty constructors, across three lines. Put the opening brace on the line after the signature, an indented `//` on the next line, and the closing brace on its own line.
 - Prefer single-quoted strings. Use double quotes when required for interpolation or escape sequences.
@@ -59,9 +60,10 @@ description: Apply project conventions when writing, refactoring, or reviewing L
 - Do not define private or protected constants, properties, or methods for internal controller use through $this-> or static::.
 - Return API data through Laravel API Resources. Use a resource for one item and a resource collection for lists or paginated results. Define response fields in the resource. Name it after the model or the contents it represents.
 - Prefer a dedicated Form Request for validation. Reuse an existing one when it represents the same input contract. Prefer explicit request accessors such as input() or validated() over dynamic properties.
+- When both the base URL and path are known, pass the full URL directly to the Laravel HTTP client request method. Do not call `baseUrl()`.
 - Where retrying is safe, configure up to five total HTTP attempts with 100 ms between attempts. Retry network or connection failures only.
 - Prefer calling `throw()` on the pending request before invoking the HTTP method. Use $response->throw() when the decision requires the response.
-- Prefer the Laravel HTTP client response accessor that returns the needed value or representation, such as `json()` for decoded JSON values or `collect()` for collections. When the accessor supports dot notation, pass the full path for a nested value directly, at any depth.
+- Prefer the Laravel HTTP client response accessor that returns the needed value or representation, such as `json()` for decoded JSON values or `collect()` for collections. For individual JSON values, prefer `$response->json('key')` over `$response->json()['key']`. When the accessor supports dot notation, pass the full path for a nested value directly, at any depth.
 
 ## Localization and Named Routes
 
@@ -89,6 +91,7 @@ description: Apply project conventions when writing, refactoring, or reviewing L
 
 ## Container and Utilities
 
+- When only one method in a class uses a service, prefer resolving it with `app(Service::class)` inside that method, even if the method uses it repeatedly. Prefer constructor injection when multiple methods in the class use the service.
 - Prefer resolving dependencies before calling a function or method. Inline container resolution is allowed for constructor arguments.
 - Outside that exception, store each app(...) result with a service argument in a named variable and put a PHPDoc block with @var, resolved type, and variable name immediately above the assignment.
 - Create a dedicated deferred provider when a service needs container bindings. Implement DeferrableProvider, bind in register(), and list exact service identifiers in provides().
@@ -97,10 +100,11 @@ description: Apply project conventions when writing, refactoring, or reviewing L
 
 ## Events and Listeners
 
+- Avoid `DB::afterCommit()` inside listeners whenever possible. When a listener needs committed data, implement `ShouldHandleEventsAfterCommit` for synchronous listeners or `ShouldQueueAfterCommit` for queued listeners. Queue a listener only when it has an independent reason to run asynchronously.
 - Prefer an event and listener to an observer for model lifecycle operations. Map lifecycle events to event classes using the model's $dispatchesEvents and implement the operation in the listener.
 - Put each listener in a subdirectory named exactly after its event class under app/Listeners and match its namespace.
 - Send every notification from a listener through a dedicated Laravel Notification class that defines its content and channels.
-- Apply afterCommit() to the dispatched item or its dispatch when the dispatched work depends on committed data. Queue or defer the entire listener only when it has an independent reason.
+- Apply afterCommit() to the dispatched item or its dispatch when the dispatched work depends on committed data.
 
 ## Notifications
 
