@@ -100,6 +100,7 @@ description: Apply project conventions when writing, refactoring, or reviewing L
 
 ## Events and Listeners
 
+- Limit event properties to the primary subject and data specific to what happened in that event. Do not add properties solely for the convenience of a listener. For example, `UserCreated` must contain only `$user`. `PasswordUpdated` may also contain `$rawPassword` and `$oldPassword` because both are specific to the password change.
 - Avoid `DB::afterCommit()` inside listeners whenever possible. When a listener needs committed data, implement `ShouldHandleEventsAfterCommit` for synchronous listeners or `ShouldQueueAfterCommit` for queued listeners. Queue a listener only when it has an independent reason to run asynchronously.
 - Prefer an event and listener to an observer for model lifecycle operations. Map lifecycle events to event classes using the model's $dispatchesEvents and implement the operation in the listener.
 - Put each listener in a subdirectory named exactly after its event class under app/Listeners and match its namespace.
