@@ -21,6 +21,7 @@ description: Apply project conventions when writing, refactoring, or reviewing L
 - Prefer `protected` over `private` for class constants, properties, and methods.
 - Follow applicable PHP-FIG PSR standards, including PSR-12. End every interface name with Interface.
 - Write empty function and method bodies, including empty constructors, across three lines. Put the opening brace on the line after the signature, an indented `//` on the next line, and the closing brace on its own line.
+- Prefer positional arguments when no earlier parameter is skipped. For example, pass `false` instead of `skip: false`. Use named arguments to skip optional parameters.
 - Prefer single-quoted strings. Use double quotes when required for interpolation or escape sequences.
 - Use full, descriptive variable names without abbreviations. Use `$index` when a variable represents an index. Name variables holding objects after their class in camelCase, adding a descriptive qualifier when needed.
 - Never use goto.
@@ -66,6 +67,7 @@ Before adding a model method, ask whether it describes data or performs an appli
 - Place custom cast classes under app/Casts in App\Casts.
 - Inside query builder callbacks, do not chain calls on `$builder`. Write each call as a separate statement on its own line, repeating `$builder->` each time. This applies even to two calls such as `where()` and `orWhere()`.
 - Always group conditions joined by SQL `OR` inside a single `where()` closure. Put the first condition and all related `orWhere*` calls inside that closure. Keep unrelated filters outside the group.
+- Build each Eloquent or query builder operation in its own chain. When storing results, use a distinct, descriptive variable for each. Share a base query only when independent chains would make the code excessively complex. Repeated filters alone do not justify sharing a base query.
 - Start queries directly on the model. Use query() or newQuery() only when the immediately following method name matches a method or attribute on the model.
 - Type-hint callback parameters with the type the receiving API supplies and choose descriptive parameter names that reflect those types. For regular closures and arrow functions that receive an Eloquent query builder, use the imported `Illuminate\Database\Eloquent\Builder` type and the parameter name `$builder` across all applicable query methods.
 - Use the existing `role()` scope whenever filtering a model by role and the model provides that scope. Pass the applicable role value to the scope. Do not reproduce the scope by querying the roles relationship.
@@ -88,9 +90,10 @@ Before adding a model method, ask whether it describes data or performs an appli
 - Do not define private or protected constants, properties, or methods for internal controller use through $this-> or static::.
 - Return API data through Laravel API Resources. Use a resource for one item and a resource collection for lists or paginated results. Define response fields in the resource. Name it after the model or the contents it represents.
 - Prefer a dedicated Form Request for validation. Reuse an existing one when it represents the same input contract. Prefer explicit request accessors such as input() or validated() over dynamic properties.
+- Start each HTTP request with its own `Http::` chain and assign the result directly to a distinct, descriptive variable ending in `Response`, such as `$purchaseResponse` or `$purchaseLookupResponse`. Keep request configuration and the sending method in the same chain. Never reuse a `PendingRequest` across requests or overwrite an earlier response, even for a fallback request with identical settings.
 - When both the base URL and path are known, pass the full URL directly to the Laravel HTTP client request method. Do not call `baseUrl()`.
 - Where retrying is safe, configure up to five total HTTP attempts with 100 ms between attempts. Retry network or connection failures only.
-- Prefer calling `throw()` on the pending request before invoking the HTTP method. Use $response->throw() when the decision requires the response.
+- Prefer `throw()` on the pending request only when HTTP errors need no special handling. When an error response can trigger an alternative action, omit the initial `throw()` and disable throwing on `retry()` if used. Pass `false` as the fourth argument when supplying the first three, or use `throw: false` when skipping an earlier optional parameter. Inspect the response directly and handle the expected error first. After that branch, call `$purchaseResponse->throw()` on the original response for any unhandled errors. Do not catch `RequestException` just to retrieve its response.
 - Prefer the Laravel HTTP client response accessor that returns the needed value or representation, such as `json()` for decoded JSON values or `collect()` for collections. For individual JSON values, prefer `$response->json('key')` over `$response->json()['key']`. When the accessor supports dot notation, pass the full path for a nested value directly, at any depth.
 
 ## Localization and Named Routes
@@ -105,6 +108,9 @@ Before adding a model method, ask whether it describes data or performs an appli
 
 ## Views and Assets
 
+- When building a Filament page, use built-in Filament components unless a suitable custom component already exists in the project.
+- Format Blade `@props` and `@aware` directives across multiple lines when they declare three or more entries, or when they declare two entries and at least one has a default value. Put `@props([` or `@aware([` on its own line, each entry on a separate indented line with a trailing comma, and `])` on its own line.
+- When a Blade PHP block only defines one variable, prefer an inline directive such as `@php($total = $price * $quantity)` over a `@php` ... `@endphp` block.
 - When a tag without a separate closing tag has three or more attributes, put the tag name on the first line and each attribute on its own indented line. Put `/>` on a separate line aligned with the opening tag. For a tag without a separate closing tag that has fewer than three attributes, keep the entire tag on one line and end that line with `/>`.
 - For an element with opening and closing tags and no child elements, keep the opening tag, its content, and the closing tag on one line. If it contains child elements, put the parent opening and closing tags on separate lines and start each child element on its own indented line. Apply these rules recursively.
 - Keep `<` on the same line as the tag name. For a multiline opening tag of an element with a separate closing tag, put `>` at the end of the last attribute line.
