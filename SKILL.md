@@ -38,8 +38,32 @@ description: Apply project conventions when writing, refactoring, or reviewing L
 
 ## Eloquent and Migrations
 
+### Keep Eloquent models focused on persistence
+
+Before adding a model method, ask whether it describes data or performs an application operation. Keep application operations outside the model.
+
+#### Allowed in models
+
+- Define relationships and local or global query scopes without executing queries.
+- Configure the model and implement framework-required methods.
+- Define attribute accessors, mutators, casts, and pure calculations based on already available attributes.
+
+#### Forbidden in models
+
+- Do not execute queries in model methods or accessors. This includes terminal calls such as `first()`, `get()`, `exists()`, `count()`, `find()`, and `pluck()` on query builders or relationships.
+- Do not trigger lazy loading or traverse relationships to implement application logic.
+- Do not read application configuration to determine business behavior, resolve services, or call external APIs or SDKs.
+- Do not implement business decisions or coordinate application workflows in models. Do not move that logic into accessors, traits, or model observers to bypass these rules.
+
+#### Where logic belongs
+
+- Use relationships and scopes to describe queries. Use actions or services to retrieve data and make business decisions. For example, an action or service should read the Telegram API key, identify the manager account, and fetch its active block.
+- Use policies for authorization decisions and controllers to coordinate HTTP requests and responses.
+
+### Eloquent conventions and migrations
+
 - Never declare return types on Eloquent model relationship methods.
-- Keep application operations out of models. Place custom cast classes under app/Casts in App\Casts.
+- Place custom cast classes under app/Casts in App\Casts.
 - Inside query builder callbacks, do not chain calls on `$builder`. Write each call as a separate statement on its own line, repeating `$builder->` each time. This applies even to two calls such as `where()` and `orWhere()`.
 - Always group conditions joined by SQL `OR` inside a single `where()` closure. Put the first condition and all related `orWhere*` calls inside that closure. Keep unrelated filters outside the group.
 - Start queries directly on the model. Use query() or newQuery() only when the immediately following method name matches a method or attribute on the model.
